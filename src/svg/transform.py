@@ -12,12 +12,12 @@ class Transform(ABC):
         pass
 
     @abstractmethod
-    def as_matrix(self):
+    def transform(self, point):
         pass
 
     @abstractmethod
-    def transform(self, point):
-        pass
+    def untransform_vector(self, vector):
+        """Undo this transformation's effect on a direction (a difference between points)."""
 
 
 class Translation(Transform):
@@ -27,17 +27,14 @@ class Translation(Transform):
     def text(self):
         return 'translate(%f,%f)' % (self.vector.cartesian_coordinates())
 
-    def as_matrix(self):
-        return
-
     def transform(self, point):
         return point + self.vector
 
+    def untransform_vector(self, vector):
+        return vector  # moving doesn't change a direction
+
 
 class Rotation(Transform):
-    def as_matrix(self):
-        pass
-
     def __init__(self, angle, origin=Point(0, 0)):
         self.angle = angle
         self.origin = origin
@@ -51,3 +48,6 @@ class Rotation(Transform):
         s = sin(radians(-self.angle))
         c = cos(radians(-self.angle))
         return Point(c*p.x + s * p.y, (c*p.y - s*p.x)) + self.origin
+
+    def untransform_vector(self, vector):
+        return Rotation(-self.angle).transform(vector)  # turn back; the origin doesn't matter
