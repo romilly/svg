@@ -61,6 +61,19 @@ class GroupedDrawable(CompositeItem):
         self.transformations.append(Translation(point))
         return self
 
+    def translation_change_for(self, delta):
+        """How much to change the last move_to (or a new one, added last, if there is
+        none) so this drawable moves by delta on the page. Changes nothing.
+
+        location_of applies the transformations last first, so a change to a
+        translation is carried through those listed before it; undo them in order."""
+        positions = [i for i, t in enumerate(self.transformations) if isinstance(t, Translation)]
+        last = positions[-1] if positions else len(self.transformations)
+        change = delta
+        for transformation in self.transformations[:last]:
+            change = transformation.untransform_vector(change)
+        return change
+
     def location_of(self, point):
         p = copy(point)
         # SVG's transform="A B" maps a point through B first, then A
